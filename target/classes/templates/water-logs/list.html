@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Water Logs - Irrigation Monitoring System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2" style="background-color: #2c3e50; color: white; min-height: 100vh; padding: 20px 0;">
+                <div class="nav flex-column">
+                    <a href="/dashboard" class="nav-link text-white"><i class="fas fa-home"></i> Dashboard</a>
+                    <a href="/fields" class="nav-link text-white"><i class="fas fa-field"></i> Fields</a>
+                    <a href="/schedules" class="nav-link text-white"><i class="fas fa-calendar"></i> Schedules</a>
+                    <a href="/water-logs" class="nav-link text-white active"><i class="fas fa-tint"></i> Water Logs</a>
+                    <a href="/reports" class="nav-link text-white"><i class="fas fa-chart-bar"></i> Reports</a>
+                </div>
+            </div>
+            <div class="col-md-10" style="padding: 30px;">
+                <h1><i class="fas fa-tint"></i> Water Consumption Logs</h1>
+                <a href="/water-logs/new" class="btn btn-primary mb-3"><i class="fas fa-plus"></i> Log Water Usage</a>
+                <a href="/water-logs/report" class="btn btn-info mb-3"><i class="fas fa-chart-line"></i> View Report</a>
+                
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead style="background-color: #ecf0f1;">
+                            <tr>
+                                <th>Field</th>
+                                <th>Log Date</th>
+                                <th>Water Used (L)</th>
+                                <th>Log Type</th>
+                                <th>Notes</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="log : ${waterLogs}">
+                                <td th:text="${log.field.fieldName}"></td>
+                                <td th:text="${#temporals.format(log.logDate, 'dd/MM/yyyy')}"></td>
+                                <td th:text="${log.waterUsed}"></td>
+                                <td>
+                                    <span th:if="${log.logType == 'MANUAL'}" class="badge bg-primary">Manual</span>
+                                    <span th:if="${log.logType == 'AUTOMATED'}" class="badge bg-success">Automated</span>
+                                    <span th:if="${log.logType == 'SCHEDULED'}" class="badge bg-info">Scheduled</span>
+                                </td>
+                                <td th:text="${log.notes}"></td>
+                                <td>
+                                    <a th:href="@{/water-logs/{id}(id=${log.id})}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+                                    <a th:href="@{/water-logs/{id}/edit(id=${log.id})}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                                    <form th:action="@{/water-logs/{id}/delete(id=${log.id})}" method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${#lists.isEmpty(waterLogs)}" class="alert alert-info">
+                    No water logs found. <a href="/water-logs/new">Create one now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
